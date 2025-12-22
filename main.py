@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from discord.ext import commands
 from gestorComandos import gestorComandos
 from comandosConcretos import *
+import webserver
 
 
 
@@ -71,7 +72,7 @@ async def cmd_info(ctx):
 
 
 
-
+webserver.keep_alive()
 
 
 
