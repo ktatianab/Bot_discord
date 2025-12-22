@@ -3,6 +3,9 @@ import discord
 import os
 from dotenv import load_dotenv
 from discord.ext import commands
+from gestorComandos import gestorComandos
+from comandosConcretos import *
+
 
 
 #configuracion basica con prefijo y token
@@ -28,75 +31,41 @@ async def on_ready():
     print('------')
 
 
-@bot.command(name='ayuda')
-async def ayuda(ctx, comando: str = None):
-    """Muestra todos los comandos disponibles"""
-    if comando:
-        # Mostrar ayuda específica de un comando
-        cmd = bot.get_command(comando)
-        if cmd:
-            embed = discord.Embed(
-                title=f"Comando: {PREFIJO}{cmd.name}",
-                description=cmd.help or "Sin descripción",
-                color=discord.Color.green()
-            )
-            
-            if cmd.aliases:
-                embed.add_field(name="Alias", value=", ".join(cmd.aliases))
-            
-            await ctx.send(embed=embed)
-        else:
-            await ctx.send(f"❌ Comando '{comando}' no encontrado")
-    else:
-        # Mostrar todos los comandos
-        embed = discord.Embed(
-            title="📚 Comandos disponibles",
-            description=f"Usa `{PREFIJO}ayuda <comando>` para más información",
-            color=discord.Color.purple()
-        )
-        
-        comandos = []
-        for cmd in bot.commands:
-            if not cmd.hidden:
-                comandos.append(f"`{PREFIJO}{cmd.name}` - {cmd.help or 'Sin descripción'}")
-        
+#Iniciar gestor de comandos
+
+gestor= gestorComandos()
 
 
-#Informacion
-@bot.command(name='info', aliases=['botinfo', 'sobre'])
+#crear objetos
+objSaludar= saludar()
+objAcercarse= acercarse()
+objInfo= info()
 
-async def info(ctx):
-    """Muestra información sobre el bot"""
-    embed = discord.Embed(
-        title=" Información del Bot",
-        description=f"Hola, soy **{bot.user.name}**",
-        color=discord.Color.blue()
-    )
-    
-    embed.add_field(name="ID", value=bot.user.id, inline=True)
-    embed.add_field(name="Creador", value="Tú", inline=True)
-    embed.add_field(name="Librería", value="discord.py", inline=True)
-
-    embed.add_field(name="Creado", value=bot.user.created_at.strftime("%d/%m/%Y"), inline=True)
-    
-    embed.set_thumbnail(url=bot.user.avatar.url)
-    embed.set_footer(text=f"Solicitado por {ctx.author.name}")
-    
-    await ctx.send(embed=embed)
-
-#Comandos:
-
-@bot.command(name='saludar')
-async def saludar(ctx, name):
-    await ctx.send(f'¡Hola {name}!, soy un bot en desarrollo')
+#registrar comandos
+gestor.registrar(objSaludar)
+gestor.registrar(objAcercarse)
+gestor.registrar(objInfo)
 
 
+#registrar comandos en discord
 
-#comando de respuesta
-@bot.command(name='acercarse')
-async def ping(ctx):
-    #Respuesta
-     await ctx.send('La conciencia humana es un tragico error de la evolucion, Nos volvimos demasiado conscientes de nosotros mismos, la naturaleza creó un aspecto de la naturaleza separado de sí mismo, somos criaturas que no deberían existir por ley natural. Somos cosas que trabajan bajo la ilusión de tener un yo; una acumulación de sensaciones, experiencias y sentimientos, programados con total seguridad de que cada uno de nosotros es alguien, cuando en realidad todos son nadie. Tal vez lo honorable para nuestra especie sería negar nuestra programación, dejar de reproducirnos, caminar de la mano hacia la extinción.')
+@bot.command(name='saludar', help="Saluda al usuario")
+async def cmd_saludar(ctx, *, name=None):
+    """Comando para saludar"""
+    if name is None:
+        name = ctx.author.name
+    await objSaludar.ejecutar(ctx, name)
+
+@bot.command(name='acercarse', help="Muestra un mensaje filosófico")
+async def cmd_acercarse(ctx):
+    """Comando con mensaje filosófico"""
+    await objAcercarse.ejecutar(ctx)
+
+@bot.command(name='info', help="Muestra información del bot")
+async def cmd_info(ctx):
+    """Comando de información del bot"""
+    await objInfo.ejecutar(ctx)
+
 
 
 
